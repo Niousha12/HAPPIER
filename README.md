@@ -221,6 +221,39 @@ loss=HAPPIER_product
 </details>
 
 
+### CIFAR-100 (not in the paper)
+
+CIFAR-100 has a 2-level hierarchy (100 fine classes, 20 superclasses), like SOP / iNat-base. The recipe follows the paper's iNat-base setup (ResNet-50 + LayerNorm + 512-d, Adam lr 1e-5 / wd 4e-4, cosine over 100 epochs, 5 warm-up epochs, batch 256 with 4 images per class, alpha=1, lambda=0.1). The loss is `HAPPIER_cifar100`, which optimizes H-rank> as the paper describes (`with_hrank: True`) and uses the continuous H_s^< of Eq. 44 (`offset: null`).
+
+`experience.sub_batch_size` runs the backbone in chunks and still computes the ranking loss on the full batch of 256, with exact gradients. This is needed on GPUs with less than about 20 GB.
+
+<details>
+  <summary><b>CIFAR-100</b></summary><br/>
+
+```
+CUDA_VISIBLE_DEVICES='0' python happier/run.py \
+'experience.experiment_name=HAPPIER_cifar100' \
+'experience.log_dir=experiments/HAPPIER' \
+experience.seed=0 \
+experience.max_iter=100 \
+experience.warmup_step=5 \
+experience.sub_batch_size=64 \
+experience.accuracy_calculator.compute_for_hierarchy_levels=[0,1] \
+optimizer=cifar100 \
+model=resnet_ln \
+transform=cifar100 \
+dataset=cifar100 \
+dataset.kwargs.data_dir=/Path/To/cifar100 \
+loss=HAPPIER_cifar100
+```
+
+- `dataset=cifar100`: the standard split (50k/10k, the same classes in train and test).
+- `dataset=cifar100_open`: the open-set retrieval protocol used in the paper (disjoint fine classes: 60 for train, 40 for test, all 20 superclasses in both).
+- HAPPIER_F (fine-grained variant): add `dataset.kwargs.alpha_train=3`. Keep `dataset.kwargs.alpha=1` so that H-AP is still evaluated with alpha=1.
+
+</details>
+
+
 ## Resources
 
 Links to repo with useful features used for this code:

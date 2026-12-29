@@ -32,6 +32,9 @@ num_workers: 10
 pin_memory: True
 
 record_gradient: True
+# if set, the backbone is run on sub-batches of this size (exact gradients, needs frozen BN):
+# keeps the paper's batch size of 256 on GPUs with < 16 GB
+sub_batch_size: null
 gradient_clipping_norm: null
 
 parallelize_loss: False

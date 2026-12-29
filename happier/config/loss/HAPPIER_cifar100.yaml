@@ -1,0 +1,29 @@
+# HAPPIER exactly as described in the paper (Sec. 3.2 and Supp. A.3):
+#  - lambda = 0.1                                  -> L = 0.9 * L_HAP + 0.1 * L_clust
+#  - H-rank> optimised with H_s^> (gamma=10 -> leak, nu=25 -> beta, mu=0.5 -> gamma)   [with_hrank: True]
+#    (all released HAPPIER configs set with_hrank: False, i.e. H-rank> gets no gradient)
+#  - rank< with H_s^< (tau=0.01, rho=100, delta=0.05, +0.5 jump);
+#    offset: null -> sigma(delta/tau) + 0.5 = 1.4933, continuous as in Eq. (44) (configs use 1.44 / 1.0)
+name: HAPPIER
+losses:
+  - name: HAPLoss
+    weight: ${sub:1,${loss.losses.1.weight}}
+    kwargs:
+      tau: 0.01
+      rho: 100.0
+      offset: null
+      delta: 0.05
+      start: 0.5
+      beta: 25
+      gamma: 0.5
+      leak: 10
+      with_hrank: True
+
+  - name: ClusterLoss
+    weight: 0.1
+    kwargs:
+      hierarchy_level: 0
+      num_classes: ${dataset.num_classes_train_level0}
+      embedding_size: ${model.kwargs.embed_dim}
+      temperature: 0.05
+    optimizer: ${optimizer.opt.1}

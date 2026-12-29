@@ -1,0 +1,24 @@
+# CIFAR-100, open-set retrieval protocol (disjoint fine classes, like SOP / iNat in the paper):
+# per superclass, 3 fine classes for train (60 classes, 36k images) and 2 for test (40 classes, 24k images)
+name: CIFAR100Dataset
+
+num_classes_train_level0: 60
+num_classes_train_level1: 20
+num_samples_train: 36000
+
+kwargs:
+  data_dir: ~/datasets/cifar100
+  split: open
+  num_train_fine_per_coarse: 3
+  download: True
+  alpha: 1.0
+  alpha_train: 1.0
+  relevance_type: pop
+
+# only 60 train classes: 4 / class would need 64 classes per batch of 256 -> use 8 / class
+sampler:
+  name: PMLMPerClassSampler
+  kwargs:
+    batch_size: 256
+    samples_per_class: 8
+    num_iter: 140       # 36000 // 256

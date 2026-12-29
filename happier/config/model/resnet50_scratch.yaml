@@ -1,0 +1,12 @@
+# same architecture as resnet_ln (ResNet-50 + LayerNorm + 512-d), randomly initialised,
+# BatchNorm trained (as for the from-scratch DyML-V&A models of the paper)
+name: RetrievalNet
+freeze_batch_norm: False
+kwargs:
+  backbone_name: resnet50
+  embed_dim: 512
+  norm_features: True
+  without_fc: False
+  with_autocast: True
+  pretrained: False
+  pooling: default

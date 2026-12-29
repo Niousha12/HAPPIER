@@ -1,0 +1,24 @@
+# CIFAR-100, standard (closed-set) split: 50k train / 10k test, 100 fine classes -> 20 superclasses (L=2)
+name: CIFAR100Dataset
+
+num_classes_train_level0: 100
+num_classes_train_level1: 20
+num_samples_train: 50000
+
+kwargs:
+  data_dir: ~/datasets/cifar100
+  split: closed
+  download: True
+  alpha: 1.0            # alpha of Eq. (4) used for the H-AP *metric* (paper: 1)
+  alpha_train: 1.0      # alpha used in the training loss (HAPPIER_F: set to 3-5, keep `alpha` at 1)
+  relevance_type: pop
+
+# class-balanced sampling, 4 instances / class, batch 256 (paper, iNat-base recipe).
+# random classes per batch: the repo's MPerClassSampler only ever fills batches from the first
+# 64 classes of a pass, which with 100 classes drops ~36% of the data every epoch.
+sampler:
+  name: PMLMPerClassSampler
+  kwargs:
+    batch_size: 256
+    samples_per_class: 4
+    num_iter: 195       # 50000 // 256 -> one pass over the data per epoch
